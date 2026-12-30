@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080c08" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>MIRA</title>
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MIRA%20Scanner%22%2C%22short_name%22%3A%22MIRA%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b07%22%2C%22theme_color%22%3A%22%2384cc16%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%200%20512%20512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'110'%2520fill%3D'%2523070b07'%2F%253E%253Ccircle%2520cx%3D'256'%2520cy%3D'256'%2520r%3D'150'%2520fill%3D'none'%2520stroke%3D'%2523a3e635'%2520stroke-width%3D'32'%2F%253E%253Ccircle%2520cx%3D'256'%2520cy%3D'256'%2520r%3D'56'%2520fill%3D'%2523a3e635'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <style>
+    :root {
+      --lime: #84cc16;
+      --lime-bright: #a3e635;
+      --lime-glow: rgba(163, 230, 53, 0.45);
+      --bg-dark: #070b07;
+      --panel-bg: #0f160f;
+      --border: #233323;
+      --text-main: #f3f7f2;
+      --text-dim: #9eb39c;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime-bright);
+      box-shadow: 0 0 10px var(--lime-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--lime-bright);
+    }
+
+    .brand span {
+      font-size: 0.48rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15px;
+      text-transform: uppercase;
+      white-space: normal;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #060906;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .mode-tab {
+      background: transparent;
+      color: var(--text-dim);
+      border: none;
+      padding: 6px 6px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .mode-tab.active {
+      background: var(--lime);
+      color: #050805;
+      box-shadow: 0 0 10px var(--lime-glow);
+    }
+
+    .btn-mini {
+      background: #162116;
+      color: var(--lime-bright);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sub-bar {
+      background: #0b110b;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 14;
+      flex-shrink: 0;
+    }
+
+    .sub-bar.visible {
+      display: flex;
+    }
+
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sub-input {
+      flex: 1;
+      min-width: 0;
+      background: #050805;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .sub-input:focus {
+      border-color: var(--lime-bright);
+    }
+
+    .pill-strip {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .pill-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: #141f14;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(163, 230, 53, 0.18);
+      border-color: var(--lime-bright);
+      color: var(--lime-bright);
+      font-weight: 700;
+    }
+
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .viewfinder {
+      position: relative;
+      flex: 1;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+
+    #overlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .cam-prompt {
+      position: absolute;
+      z-index: 12;
+      background: rgba(15, 22, 15, 0.95);
+      border: 2px solid var(--lime-bright);
+      border-radius: 16px;
+      padding: 16px 20px;
+      text-align: center;
+      max-width: 84%;
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.9);
+      display: none;
+    }
+
+    .cam-prompt.visible {
+      display: block;
+    }
+
+    .cam-prompt p {
+      font-size: 0.84rem;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .reticle-wrap {
+      position: absolute;
+      inset: 10px 10px 44px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .reticle {
+      width: 100%;
+      height: 100%;
+      max-width: 96%;
+      max-height: 96%;
+      border: 2px solid var(--lime-bright);
+      border-radius: 16px;
+      box-shadow: inset 0 0 24px rgba(163, 230, 53, 0.18), 0 0 16px rgba(163, 230, 53, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .reticle.finder-hidden {
+      border-color: rgba(163, 230, 53, 0.35);
+      box-shadow: none;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--lime-bright);
+      box-shadow: 0 0 14px var(--lime-bright), 0 0 28px var(--lime);
+      animation: scanMove 2.6s infinite ease-in-out;
+    }
+
+    @keyframes scanMove {
+      0%, 100% { top: 4%; }
+      50% { top: 96%; }
+    }
+
+    .status-pill {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(7, 11, 7, 0.88);
+      border: 1px solid var(--border);
+      color: var(--lime-bright);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    .status-pill.alert {
+      background: rgba(132, 204, 22, 0.95);
+      color: #050805;
+      border-color: #fff;
+      box-shadow: 0 0 20px var(--lime-bright);
+    }
+
+    .zoom-overlay {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(7, 11, 7, 0.85);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 8;
+    }
+
+    .zoom-overlay span {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--lime-bright);
+      min-width: 36px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--lime-bright);
+      height: 6px;
+    }
+
+    .controls-dock {
+      background: var(--panel-bg);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 12px;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      background: #162116;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .ctrl-btn.on {
+      background: rgba(163, 230, 53, 0.2);
+      border-color: var(--lime-bright);
+      color: var(--lime-bright);
+    }
+
+    .shutter-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 4px solid var(--text-main);
+      box-shadow: 0 0 22px var(--lime-glow);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .shutter-btn:active {
+      transform: scale(0.92);
+    }
+
+    @media (orientation: landscape) {
+      .top-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 10px;
+      }
+      .top-row {
+        width: auto;
+        flex: 1;
+      }
+      .brand span {
+        display: none;
+      }
+      .mode-tabs {
+        width: auto;
+        min-width: 240px;
+      }
+      .main-stage {
+        flex-direction: row;
+      }
+      .reticle-wrap {
+        inset: 8px 8px 38px 8px;
+      }
+      .controls-dock {
+        flex-direction: column;
+        width: 78px;
+        border-top: none;
+        border-left: 1px solid var(--border);
+        padding: 8px 6px;
+        justify-content: center;
+        gap: 12px;
+      }
+      .ctrl-btn {
+        min-width: 64px;
+        padding: 7px 4px;
+        font-size: 0.68rem;
+      }
+      .shutter-btn {
+        width: 48px;
+        height: 48px;
+        border-width: 3px;
+      }
+    }
+
+    .sheet {
+      position: fixed;
+      inset: auto 0 0 0;
+      max-height: 82dvh;
+      background: var(--panel-bg);
+      border-top: 2px solid var(--lime);
+      border-radius: 20px 20px 0 0;
+      padding: 16px;
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .sheet-head strong {
+      color: var(--lime-bright);
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    .sheet-body {
+      overflow-y: auto;
+      line-height: 1.55;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      padding-bottom: 16px;
+    }
+
+    .sheet-body h3 {
+      color: var(--lime-bright);
+      font-size: 0.86rem;
+      margin-top: 12px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-left: 3px solid var(--lime-bright);
+      padding-left: 8px;
+    }
+
+    .sheet-body h3:first-child {
+      margin-top: 0;
+    }
+
+    .sheet-body p {
+      color: #dce6db;
+      margin-bottom: 4px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--lime);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 430px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-card h2 {
+      color: var(--lime-bright);
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-card p {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: #060906;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .row-end {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-lime {
+      background: var(--lime);
+      color: #050805;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px 0;
+    }
+
+    .cat-tag {
+      background: #162116;
+      border: 1px solid var(--border);
+      color: var(--lime-bright);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-tag button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="top-row">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div class="brand-titles">
+          <h1>MIRA</h1>
+          <span>Mobile Intelligent Recognition AI</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn-mini" id="btnOpenCats">+ Info Fields</button>
+        <button type="button" class="btn-mini" id="btnOpenSettings">Key & Backup</button>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tab-scanner">Scanner</button>
+      <button type="button" class="mode-tab" id="tab-finder">Live Finder</button>
+      <button type="button" class="mode-tab" id="tab-learn">+ Auto-Learn</button>
+    </div>
+  </header>
+
+  <div class="sub-bar" id="finderBar">
+    <div class="sub-row">
+      <input type="text" id="finderInput" class="sub-input" placeholder="Type object to find (e.g. coin, keys, cup)..." />
+      <button type="button" class="btn-mini" id="alarmToggleBtn">Alarm: ON</button>
+    </div>
+    <div class="pill-strip" id="finderChips"></div>
+  </div>
+
+  <div class="sub-bar" id="learnBar">
+    <div class="sub-row">
+      <input type="text" id="learnInput" class="sub-input" placeholder="Name or model (e.g. euro coin, AirPods)..." />
+      <button type="button" class="btn-lime" id="btnAutoLearn">Auto-Learn Online</button>
+      <button type="button" class="btn-mini" id="btnTeachCam">+ Cam</button>
+    </div>
+    <div class="pill-strip" id="learnedChips"></div>
+  </div>
+
+  <div class="main-stage">
+    <div class="viewfinder">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlayCanvas"></canvas>
+
+      <div class="status-pill" id="statusPill">BOOTING MIRA...</div>
+
+      <div class="cam-prompt" id="camPrompt">
+        <p id="camPromptMsg">Tap below to turn on your Samsung camera and allow camera permission.</p>
+        <button type="button" class="btn-lime" id="btnStartCam">Enable Camera</button>
+      </div>
+
+      <div class="reticle-wrap">
+        <div class="reticle" id="reticle">
+          <div class="scan-line"></div>
+        </div>
+      </div>
+
+      <div class="zoom-overlay">
+        <span id="zoomLabel">1.0x</span>
+        <input type="range" id="zoomSlider" min="1" max="5" step="0.1" value="1" />
+      </div>
+    </div>
+
+    <div class="controls-dock">
+      <button type="button" class="ctrl-btn" id="flashBtn">Flash: Off</button>
+      <button type="button" class="shutter-btn" id="shutterBtn" aria-label="Scan"></button>
+      <button type="button" class="ctrl-btn" id="resetZoomBtn">Reset 1x</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="resultSheet">
+    <div class="sheet-head">
+      <strong id="sheetTitle">MIRA SCAN REPORT</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-mini" id="speakBtn">Read Aloud</button>
+        <button type="button" class="btn-mini" id="closeSheetBtn">Close</button>
+      </div>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+
+  <div class="modal" id="categoriesModal">
+    <div class="modal-card">
+      <h2>Custom Scan Info Categories</h2>
+      <p>MIRA already includes all 16 core scan sections (Origin, Building/Landmark Location, Rarity, Lifespan, Eco Recycling, DIY Salvage Parts, Common Mistakes, Power/Compatibility, Value, Repairs & more). Type any extra category below:</p>
+      <div class="sub-row" style="margin-bottom:8px;">
+        <input type="text" id="newCatInput" class="sub-input" placeholder="e.g. Creator, Year Released, Brand History..." />
+        <button type="button" class="btn-lime" id="btnAddCat">+ Add</button>
+      </div>
+      <div class="cat-list" id="customCatList"></div>
+      <div class="row-end">
+        <button type="button" class="btn-mini" id="btnCloseCats">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <h2>Gemini API Key & Offline Backup</h2>
+      <p>Paste your free Gemini API key (starts with <b>AQ.</b> or <b>AIza...</b>) for full deep scan reports. Saved only on your phone.</p>
+      <input type="password" id="apiKeyInput" class="modal-input" placeholder="AQ... or AIzaSy..." />
+      <div class="row-end" style="margin-bottom:14px;">
+        <button type="button" class="btn-lime" id="btnSaveKey">Save Key</button>
+      </div>
+
+      <h2 style="margin-top:8px;">Export / Import Learned Data</h2>
+      <p>Save all your Auto-Learned items, offline guides, and custom scan categories to a file so you never lose them.</p>
+      <div class="row-end">
+        <button type="button" class="btn-mini" id="btnExport">Export Backup</button>
+        <button type="button" class="btn-mini" id="btnImportTrigger">Import Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+        <button type="button" class="btn-mini" id="btnCloseSettings">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="captureCanvas" style="display:none;"></canvas>
+
+  <script>
+    (function () {
+      const video = document.getElementById('video');
+      const overlayCanvas = document.getElementById('overlayCanvas');
+      const overlayCtx = overlayCanvas.getContext('2d');
+      const captureCanvas = document.getElementById('captureCanvas');
+      const statusPill = document.getElementById('statusPill');
+      const camPrompt = document.getElementById('camPrompt');
+      const camPromptMsg = document.getElementById('camPromptMsg');
+
+      let currentMode = 'scanner';
+      let videoTrack = null;
+      let flashOn = false;
+      let alarmEnabled = true;
+      let currentZoom = 1;
+
+      let cocoModel = null;
+      let mobileNetModel = null;
+      let knn = null;
+      let aiBootStarted = false;
+
+      let finderRunning = false;
+      let lastCloudCheck = 0;
+      let cloudTargetBox = null;
+      let audioCtx = null;
+      let alarmInterval = null;
+      let isAlarmActive = false;
+
+      const KEY_API = 'mira_gemini_key';
+      const KEY_CUSTOM_CATS = 'mira_custom_scan_cats';
+      const KEY_GUIDES = 'mira_offline_guides';
+      const KEY_KNN = 'mira_knn_dataset';
+
+      const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+
+      let customCategories = [];
+      let offlineGuides = {};
+      try {
+        customCategories = JSON.parse(localStorage.getItem(KEY_CUSTOM_CATS) || '["Creator / Inventor"]');
+        offlineGuides = JSON.parse(localStorage.getItem(KEY_GUIDES) || '{}');
+      } catch (_) {}
+
+      function setStatus(text, isAlert) {
+        statusPill.textContent = text;
+        if (isAlert) statusPill.classList.add('alert');
+        else statusPill.classList.remove('alert');
+      }
+
+      async function callGeminiWithFallback(apiKey, parts) {
+        let lastErr = 'Gemini request failed.';
+        for (const model of GEMINI_MODELS) {
+          try {
+            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: parts }] })
+            });
+            const data = await res.json();
+            if (data.error) {
+              lastErr = data.error.message || lastErr;
+              continue;
+            }
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) return text;
+          } catch (e) {
+            lastErr = e.message || lastErr;
+          }
+        }
+        throw new Error(lastErr);
+      }
+
+      async function initCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camPromptMsg.textContent = 'Camera requires HTTPS. Make sure you opened your github.io website link in Chrome.';
+          camPrompt.classList.add('visible');
+          setStatus('HTTPS REQUIRED FOR CAMERA', true);
+          return;
+        }
+        try {
+          setStatus('REQUESTING CAMERA...');
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          video.srcObject = stream;
+          await video.play().catch(() => {});
+          videoTrack = stream.getVideoTracks()[0];
+          camPrompt.classList.remove('visible');
+          setStatus('MIRA CAMERA ONLINE');
+          loadAiLibrariesAsync();
+        } catch (err) {
+          camPromptMsg.textContent = 'Camera permission blocked (' + (err.name || 'Denied') + '). Tap Enable Camera below, or tap the lock/tune icon next to the Chrome address bar and set Camera to Allow.';
+          camPrompt.classList.add('visible');
+          setStatus('TAP ENABLE CAMERA', true);
+        }
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function loadAiLibrariesAsync() {
+        if (aiBootStarted) return;
+        aiBootStarted = true;
+        try {
+          await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js');
+          await Promise.all([
+            loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js'),
+            loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js'),
+            loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/knn-classifier@1.2.4/dist/knn-classifier.min.js')
+          ]);
+          knn = knnClassifier.create();
+          await loadKnnFromStorage();
+          cocoModel = await cocoSsd.load();
+          mobileNetModel = await mobilenet.load({ version: 2, alpha: 0.5 });
+          setStatus('MIRA READY (OFFLINE + ONLINE)');
+          renderLearnedChips();
+        } catch (_) {
+          setStatus('MIRA READY (GEMINI CLOUD)');
+        }
+      }
+
+      function setZoom(val) {
+        currentZoom = parseFloat(val) || 1;
+        document.getElementById('zoomLabel').textContent = currentZoom.toFixed(1) + 'x';
+        if (videoTrack && videoTrack.getCapabilities) {
+          try {
+            const caps = videoTrack.getCapabilities();
+            if (caps && caps.zoom) {
+              const clamped = Math.min(Math.max(currentZoom, caps.zoom.min), caps.zoom.max);
+              videoTrack.applyConstraints({ advanced: [{ zoom: clamped }] }).catch(() => {});
+              video.style.transform = 'scale(1)';
+              return;
+            }
+          } catch (_) {}
+        }
+        video.style.transform = 'scale(' + currentZoom + ')';
+      }
+
+      function resetZoom() {
+        document.getElementById('zoomSlider').value = 1;
+        setZoom(1);
+      }
+
+      async function toggleFlash() {
+        if (!videoTrack) {
+          initCamera();
+          return;
+        }
+        try {
+          const caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
+          if (!caps.torch) {
+            setStatus('FLASH NOT SUPPORTED HERE');
+            return;
+          }
+          flashOn = !flashOn;
+          await videoTrack.applyConstraints({ advanced: [{ torch: flashOn }] });
+          const btn = document.getElementById('flashBtn');
+          btn.textContent = flashOn ? 'Flash: ON' : 'Flash: Off';
+          btn.classList.toggle('on', flashOn);
+        } catch (_) {
+          setStatus('COULD NOT TOGGLE FLASH');
+        }
+      }
+
+      function setMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + mode).classList.add('active');
+
+        document.getElementById('finderBar').classList.toggle('visible', mode === 'finder');
+        document.getElementById('learnBar').classList.toggle('visible', mode === 'learn');
+        document.getElementById('reticle').classList.toggle('finder-hidden', mode === 'finder');
+
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        stopAlarm();
+
+        if (mode === 'finder') {
+          renderFinderChips();
+          if (!finderRunning) {
+            finderRunning = true;
+            requestAnimationFrame(finderLoop);
+          }
+          setStatus('LIVE FINDER ACTIVE');
+        } else {
+          finderRunning = false;
+          setStatus(mode === 'learn' ? 'AUTO-LEARN MODE' : 'SCANNER READY');
+        }
+      }
+
+      function handleMainAction() {
+        if (!videoTrack) {
+          initCamera();
+          return;
+        }
+        if (currentMode === 'scanner') {
+          runFullScan();
+        } else if (currentMode === 'finder') {
+          lastCloudCheck = 0;
+          setStatus('CHECKING FRAME...');
+        } else if (currentMode === 'learn') {
+          teachFromCamera();
+        }
+      }
+
+      function grabFrameBase64(maxDim) {
+        const vw = video.videoWidth || 640;
+        const vh = video.videoHeight || 480;
+        const scale = Math.min(1, maxDim / Math.max(vw, vh));
+        captureCanvas.width = Math.round(vw * scale);
+        captureCanvas.height = Math.round(vh * scale);
+        const ctx = captureCanvas.getContext('2d');
+
+        if (currentZoom > 1 && video.style.transform !== 'scale(1)') {
+          const sw = vw / currentZoom;
+          const sh = vh / currentZoom;
+          const sx = (vw - sw) / 2;
+          const sy = (vh - sh) / 2;
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, captureCanvas.width, captureCanvas.height);
+        } else {
+          ctx.drawImage(video, 0, 0, captureCanvas.width, captureCanvas.height);
+        }
+        return captureCanvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+      }
+
+      function buildScanPrompt() {
+        const baseSections = [
+          "1. **What It Is**: Exact name, brand/model (if visible), category, and main purpose.",
+          "2. **Origin & Location**: Where it comes from, country/company of origin, historical background, and if it is a building, monument, store, or landmark, identify its exact real-world location (city, country, address/area).",
+          "3. **How It Works**: Clear explanation of the internal mechanism, electronics, or science behind how it works.",
+          "4. **What It Is Made Of**: Materials, alloys, plastics, fabrics, or internal components.",
+          "5. **Estimated Size & Weight**: Approximate dimensions (length, width, height) and weight.",
+          "6. **How To Use It**: Practical step-by-step instructions on operating or using it properly.",
+          "7. **How To Clean & Fix It**: Maintenance steps, safe cleaning methods, and common repairs.",
+          "8. **Safety Warnings**: Electrical, chemical, sharp-edge, or misuse hazards and precautions.",
+          "9. **Estimated Value**: Approximate retail price new and used/secondhand value.",
+          "10. **Rarity & Collectibility Score**: Rate rarity (Common, Uncommon, Vintage, Rare) and mention any markings, years, or editions that increase value.",
+          "11. **Lifespan & Durability**: Expected lifespan and which parts wear out or break first.",
+          "12. **Eco & Recycling Guide**: How to safely recycle, dispose of, or upcycle it (including battery/e-waste rules).",
+          "13. **DIY / Salvageable Parts**: Useful motors, sensors, screens, magnets, or materials inside that can be salvaged for DIY projects.",
+          "14. **Common Mistakes & Myths**: Frequent mistakes people make with this item and misconceptions about it.",
+          "15. **Power & Compatibility**: Battery type, voltage/wattage, charger port, or compatible accessories/parts.",
+          "16. **Extra Interesting Facts**: Surprising trivia or lesser-known facts about this object or place."
+        ];
+
+        let nextNum = 17;
+        for (const cat of customCategories) {
+          baseSections.push(nextNum + '. **' + cat + '**: Detailed information specifically about "' + cat + '" for this scanned object or place.');
+          nextNum++;
+        }
+
+        return 'You are MIRA (Mobile Intelligent Recognition AI). Analyze the main object, device, coin, or building in the center of this camera frame and provide a thorough, easy-to-read report covering EVERY section below:\n\n' + baseSections.join('\n');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      function formatInline(str) {
+        return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      }
+
+      function formatReportHTML(text) {
+        const lines = text.split('\n');
+        let html = '';
+        for (let line of lines) {
+          line = line.trim();
+          if (!line) continue;
+          const headerMatch = line.match(/^(?:#+\s*)?(?:\d+\.\s*)?\*\*(.+?)\*\*:?\s*(.*)$/);
+          if (headerMatch) {
+            html += '<h3>' + escapeHtml(headerMatch[1]) + '</h3>';
+            if (headerMatch[2]) html += '<p>' + formatInline(headerMatch[2]) + '</p>';
+          } else if (line.startsWith('- ') || line.startsWith('* ')) {
+            html += '<p>• ' + formatInline(line.slice(2)) + '</p>';
+          } else {
+            html += '<p>' + formatInline(line) + '</p>';
+          }
+        }
+        return html;
+      }
+
+      async function runFullScan() {
+        const apiKey = (localStorage.getItem(KEY_API) || '').trim();
+        if (!apiKey) {
+          openSheet('GEMINI KEY NEEDED', '<p>Tap <strong>Key & Backup</strong> in the top-right corner and paste your free Gemini API key (starts with <strong>AQ.</strong> or <strong>AIza...</strong>) to unlock full 16+ section AI scan reports.</p>');
+          setStatus('ADD GEMINI KEY IN TOP RIGHT', true);
+          return;
+        }
+
+        setStatus('SCANNING TARGET...');
+        openSheet('MIRA SCANNING...', '<p>Analyzing visual details, origin, building location, and specifications with Gemini...</p>');
+
+        const b64 = grabFrameBase64(900);
+
+        try {
+          const reply = await callGeminiWithFallback(apiKey, [
+            { text: buildScanPrompt() },
+            { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+          ]);
+          openSheet('MIRA FULL ANALYSIS', formatReportHTML(reply));
+          setStatus('SCAN COMPLETE');
+        } catch (err) {
+          openSheet('SCAN ERROR', '<p>' + escapeHtml(err.message) + '</p><p>Double-check your Gemini API key under <strong>Key & Backup</strong>.</p>');
+          setStatus('SCAN ERROR', true);
+        }
+      }
+
+      function renderFinderChips() {
+        const strip = document.getElementById('finderChips');
+        const current = document.getElementById('finderInput').value.trim().toLowerCase();
+        const learnedNames = knn ? Object.keys(knn.getClassExampleCount()) : [];
+        const defaults = ['coin', 'cell phone', 'cup', 'bottle', 'laptop', 'book', 'backpack', 'remote', 'keyboard', 'chair'];
+        const all = [...new Set([...learnedNames, ...defaults])];
+
+        strip.innerHTML = '';
+        all.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (item.toLowerCase() === current ? ' active' : '');
+          btn.textContent = item;
+          btn.onclick = () => {
+            document.getElementById('finderInput').value = item;
+            cloudTargetBox = null;
+            stopAlarm();
+            renderFinderChips();
+          };
+          strip.appendChild(btn);
+        });
+      }
+
+      async function finderLoop() {
+        if (!finderRunning) return;
+
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        if (vw && vh) {
+          overlayCanvas.width = overlayCanvas.clientWidth;
+          overlayCanvas.height = overlayCanvas.clientHeight;
+          overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+          const target = document.getElementById('finderInput').value.trim().toLowerCase();
+          let foundMatch = false;
+
+          const learnedClasses = knn ? Object.keys(knn.getClassExampleCount()) : [];
+          const matchedLearned = learnedClasses.find(c => target && c.toLowerCase().includes(target));
+
+          if (matchedLearned && mobileNetModel) {
+            const act = mobileNetModel.infer(video, true);
+            const res = await knn.predictClass(act);
+            act.dispose();
+            const conf = res.confidences[matchedLearned] || 0;
+            if (res.label === matchedLearned && conf >= 0.72) {
+              foundMatch = true;
+              drawHighlightBox(
+                overlayCanvas.width * 0.15,
+                overlayCanvas.height * 0.15,
+                overlayCanvas.width * 0.7,
+                overlayCanvas.height * 0.7,
+                matchedLearned.toUpperCase() + ' (' + Math.round(conf * 100) + '%)'
+              );
+            }
+          }
+
+          if (!foundMatch && cocoModel) {
+            const preds = await cocoModel.detect(video);
+            for (const p of preds) {
+              if (p.score < 0.52) continue;
+              const cls = p.class.toLowerCase();
+              if (!target || cls.includes(target) || target.includes(cls)) {
+                const scaleX = overlayCanvas.width / vw;
+                const scaleY = overlayCanvas.height / vh;
+                const [x, y, w, h] = p.bbox;
+                drawHighlightBox(x * scaleX, y * scaleY, w * scaleX, h * scaleY, p.class.toUpperCase() + ' ' + Math.round(p.score * 100) + '%');
+                if (target) foundMatch = true;
+              }
+            }
+          }
+
+          const apiKey = (localStorage.getItem(KEY_API) || '').trim();
+          if (!foundMatch && target && !matchedLearned && apiKey) {
+            const now = Date.now();
+            if (now - lastCloudCheck > 2400) {
+              lastCloudCheck = now;
+              checkCloudFinder(target, apiKey);
+            }
+            if (cloudTargetBox) {
+              foundMatch = true;
+              const [ymin, xmin, ymax, xmax] = cloudTargetBox;
+              drawHighlightBox(
+                (xmin / 1000) * overlayCanvas.width,
+                (ymin / 1000) * overlayCanvas.height,
+                ((xmax - xmin) / 1000) * overlayCanvas.width,
+                ((ymax - ymin) / 1000) * overlayCanvas.height,
+                target.toUpperCase() + ' LOCATED'
+              );
+            }
+          }
+
+          if (target && foundMatch) {
+            setStatus('TARGET LOCKED: ' + target.toUpperCase(), true);
+            startAlarm();
+          } else {
+            stopAlarm();
+            setStatus(target ? 'SCANNING FOR: ' + target.toUpperCase() + '...' : 'LIVE RADAR ACTIVE');
+          }
+        }
+
+        if (finderRunning) requestAnimationFrame(finderLoop);
+      }
+
+      async function checkCloudFinder(target, apiKey) {
+        try {
+          const b64 = grabFrameBase64(512);
+          const prompt = 'Look for "' + target + '" in this image. If found, reply ONLY with JSON: {"found":true,"box":[ymin,xmin,ymax,xmax]} using 0-1000 normalized coordinates. If not visible, reply ONLY: {"found":false}';
+          const rawTxt = await callGeminiWithFallback(apiKey, [
+            { text: prompt },
+            { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+          ]);
+          const txt = rawTxt.replace(/```json|```/g, '').trim();
+          const parsed = JSON.parse(txt);
+          cloudTargetBox = parsed.found && Array.isArray(parsed.box) ? parsed.box : null;
+        } catch (_) {
+          cloudTargetBox = null;
+        }
+      }
+
+      function drawHighlightBox(x, y, w, h, label) {
+        overlayCtx.save();
+        overlayCtx.strokeStyle = '#a3e635';
+        overlayCtx.lineWidth = 4;
+        overlayCtx.shadowColor = '#a3e635';
+        overlayCtx.shadowBlur = 16;
+        overlayCtx.strokeRect(x, y, w, h);
+
+        overlayCtx.fillStyle = 'rgba(163, 230, 53, 0.16)';
+        overlayCtx.fillRect(x, y, w, h);
+
+        overlayCtx.font = 'bold 13px system-ui, sans-serif';
+        const tw = overlayCtx.measureText(label).width + 14;
+        overlayCtx.fillStyle = '#a3e635';
+        overlayCtx.fillRect(x, Math.max(0, y - 24), tw, 24);
+        overlayCtx.fillStyle = '#050805';
+        overlayCtx.shadowBlur = 0;
+        overlayCtx.fillText(label, x + 7, Math.max(16, y - 7));
+        overlayCtx.restore();
+      }
+
+      function toggleAlarm() {
+        alarmEnabled = !alarmEnabled;
+        document.getElementById('alarmToggleBtn').textContent = alarmEnabled ? 'Alarm: ON' : 'Alarm: OFF';
+        if (!alarmEnabled) stopAlarm();
+      }
+
+      function startAlarm() {
+        if (!alarmEnabled || isAlarmActive) return;
+        isAlarmActive = true;
+        pulseBeep();
+        alarmInterval = setInterval(pulseBeep, 550);
+      }
+
+      function stopAlarm() {
+        isAlarmActive = false;
+        if (alarmInterval) {
+          clearInterval(alarmInterval);
+          alarmInterval = null;
+        }
+      }
+
+      function pulseBeep() {
+        if (!alarmEnabled) return;
+        if (navigator.vibrate) navigator.vibrate([140, 80, 140]);
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(1180, audioCtx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.26);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.27);
+        } catch (_) {}
+      }
+
+      async function autoLearnOnline() {
+        const name = document.getElementById('learnInput').value.trim();
+        if (!name) {
+          setStatus('TYPE AN OBJECT NAME FIRST', true);
+          return;
+        }
+        setStatus('LEARNING "' + name.toUpperCase() + '"...');
+        let trainedCount = 0;
+
+        if (mobileNetModel && knn) {
+          try {
+            const searchUrl = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(name) + '&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=300&format=json&origin=*';
+            const res = await fetch(searchUrl);
+            const data = await res.json();
+            const pages = data.query?.pages ? Object.values(data.query.pages) : [];
+
+            for (const page of pages) {
+              const thumbUrl = page.imageinfo?.[0]?.thumburl;
+              if (!thumbUrl || !/\.(jpg|jpeg|png)$/i.test(thumbUrl)) continue;
+              try {
+                const img = await loadCorsImage(thumbUrl);
+                const act = mobileNetModel.infer(img, true);
+                knn.addExample(act, name);
+                act.dispose();
+                trainedCount++;
+              } catch (_) {}
+            }
+            await saveKnnToStorage();
+          } catch (_) {}
+        }
+
+        const apiKey = (localStorage.getItem(KEY_API) || '').trim();
+        if (apiKey) {
+          try {
+            const txt = await callGeminiWithFallback(apiKey, [
+              { text: 'Create a complete offline reference guide for "' + name + '" covering all these sections:\n\n' + buildScanPrompt() }
+            ]);
+            if (txt) {
+              offlineGuides[name] = txt;
+              localStorage.setItem(KEY_GUIDES, JSON.stringify(offlineGuides));
+            }
+          } catch (_) {}
+        }
+
+        renderLearnedChips();
+        if (trainedCount > 0) {
+          setStatus('LEARNED "' + name.toUpperCase() + '" (' + trainedCount + ' PHOTOS)', true);
+        } else {
+          setStatus('SAVED — TAP "+ CAM" 3X FOR LIVE TRACKING');
+        }
+      }
+
+      function loadCorsImage(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = url;
+        });
+      }
+
+      async function teachFromCamera() {
+        const name = document.getElementById('learnInput').value.trim();
+        if (!name) {
+          setStatus('TYPE AN OBJECT NAME FIRST', true);
+          return;
+        }
+        if (!mobileNetModel || !knn) {
+          setStatus('OFFLINE AI STILL LOADING...');
+          return;
+        }
+        const act = mobileNetModel.infer(video, true);
+        knn.addExample(act, name);
+        act.dispose();
+        await saveKnnToStorage();
+        const count = knn.getClassExampleCount()[name] || 1;
+        renderLearnedChips();
+        setStatus('SAVED SAMPLE #' + count + ' FOR "' + name.toUpperCase() + '"', true);
+      }
+
+      function renderLearnedChips() {
+        const strip = document.getElementById('learnedChips');
+        const counts = knn ? knn.getClassExampleCount() : {};
+        const names = [...new Set([...Object.keys(counts), ...Object.keys(offlineGuides)])];
+        strip.innerHTML = '';
+        names.forEach(n => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip active';
+          btn.textContent = n + ' (' + (counts[n] || 0) + ' img)';
+          btn.onclick = () => { document.getElementById('learnInput').value = n; };
+          strip.appendChild(btn);
+        });
+      }
+
+      async function saveKnnToStorage() {
+        if (!knn || knn.getNumClasses() === 0) return;
+        const dataset = knn.getClassifierDataset();
+        const obj = {};
+        Object.keys(dataset).forEach(key => {
+          const data = dataset[key].dataSync();
+          obj[key] = { shape: dataset[key].shape, data: Array.from(data) };
+        });
+        localStorage.setItem(KEY_KNN, JSON.stringify(obj));
+      }
+
+      async function loadKnnFromStorage() {
+        const raw = localStorage.getItem(KEY_KNN);
+        if (!raw || !knn) return;
+        try {
+          const obj = JSON.parse(raw);
+          const tensorObj = {};
+          Object.keys(obj).forEach(key => {
+            tensorObj[key] = tf.tensor(obj[key].data, obj[key].shape);
+          });
+          knn.setClassifierDataset(tensorObj);
+        } catch (_) {}
+      }
+
+      function renderCustomCats() {
+        const list = document.getElementById('customCatList');
+        list.innerHTML = '';
+        customCategories.forEach((c, idx) => {
+          const tag = document.createElement('div');
+          tag.className = 'cat-tag';
+          const span = document.createElement('span');
+          span.textContent = c;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = '×';
+          del.onclick = () => {
+            customCategories.splice(idx, 1);
+            localStorage.setItem(KEY_CUSTOM_CATS, JSON.stringify(customCategories));
+            renderCustomCats();
+          };
+          tag.appendChild(span);
+          tag.appendChild(del);
+          list.appendChild(tag);
+        });
+      }
+
+      function openSheet(title, html) {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        document.getElementById('speakBtn').textContent = 'Read Aloud';
+        document.getElementById('sheetTitle').textContent = title;
+        document.getElementById('sheetBody').innerHTML = html;
+        document.getElementById('resultSheet').classList.add('open');
+      }
+
+      document.getElementById('btnStartCam').addEventListener('click', initCamera);
+      document.getElementById('tab-scanner').addEventListener('click', () => setMode('scanner'));
+      document.getElementById('tab-finder').addEventListener('click', () => setMode('finder'));
+      document.getElementById('tab-learn').addEventListener('click', () => setMode('learn'));
+
+      document.getElementById('finderInput').addEventListener('input', () => {
+        cloudTargetBox = null;
+        stopAlarm();
+        renderFinderChips();
+      });
+
+      document.getElementById('alarmToggleBtn').addEventListener('click', toggleAlarm);
+      document.getElementById('btnAutoLearn').addEventListener('click', autoLearnOnline);
+      document.getElementById('btnTeachCam').addEventListener('click', teachFromCamera);
+
+      const zoomSlider = document.getElementById('zoomSlider');
+      zoomSlider.addEventListener('input', (e) => setZoom(e.target.value));
+      zoomSlider.addEventListener('change', (e) => setZoom(e.target.value));
+
+      document.getElementById('flashBtn').addEventListener('click', toggleFlash);
+      document.getElementById('shutterBtn').addEventListener('click', handleMainAction);
+      document.getElementById('resetZoomBtn').addEventListener('click', resetZoom);
+
+      document.getElementById('closeSheetBtn').addEventListener('click', () => {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        document.getElementById('resultSheet').classList.remove('open');
+      });
+
+      document.getElementById('speakBtn').addEventListener('click', () => {
+        if (!window.speechSynthesis) return;
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          document.getElementById('speakBtn').textContent = 'Read Aloud';
+        } else {
+          const text = document.getElementById('sheetBody').innerText;
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.onend = () => { document.getElementById('speakBtn').textContent = 'Read Aloud'; };
+          document.getElementById('speakBtn').textContent = 'Stop Voice';
+          window.speechSynthesis.speak(utter);
+        }
+      });
+
+      document.getElementById('btnOpenCats').addEventListener('click', () => {
+        renderCustomCats();
+        document.getElementById('categoriesModal').classList.add('open');
+      });
+
+      document.getElementById('btnCloseCats').addEventListener('click', () => {
+        document.getElementById('categoriesModal').classList.remove('open');
+      });
+
+      document.getElementById('btnAddCat').addEventListener('click', () => {
+        const input = document.getElementById('newCatInput');
+        const val = input.value.trim();
+        if (!val) return;
+        if (!customCategories.includes(val)) {
+          customCategories.push(val);
+          localStorage.setItem(KEY_CUSTOM_CATS, JSON.stringify(customCategories));
+        }
+        input.value = '';
+        renderCustomCats();
+      });
+
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        document.getElementById('apiKeyInput').value = localStorage.getItem(KEY_API) || '';
+        document.getElementById('settingsModal').classList.add('open');
+      });
+
+      document.getElementById('btnCloseSettings').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.remove('open');
+      });
+
+      document.getElementById('btnSaveKey').addEventListener('click', () => {
+        localStorage.setItem(KEY_API, document.getElementById('apiKeyInput').value.trim());
+        document.getElementById('settingsModal').classList.remove('open');
+        setStatus('GEMINI KEY SAVED');
+      });
+
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const backup = {
+          customCategories,
+          offlineGuides,
+          knnDataset: JSON.parse(localStorage.getItem(KEY_KNN) || 'null')
+        };
+        const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'mira-backup.json';
+        a.click();
+      });
+
+      document.getElementById('btnImportTrigger').addEventListener('click', () => {
+        document.getElementById('importFile').click();
+      });
+
+      document.getElementById('importFile').addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (data.customCategories) {
+              customCategories = data.customCategories;
+              localStorage.setItem(KEY_CUSTOM_CATS, JSON.stringify(customCategories));
+            }
+            if (data.offlineGuides) {
+              offlineGuides = data.offlineGuides;
+              localStorage.setItem(KEY_GUIDES, JSON.stringify(offlineGuides));
+            }
+            if (data.knnDataset) {
+              localStorage.setItem(KEY_KNN, JSON.stringify(data.knnDataset));
+              await loadKnnFromStorage();
+            }
+            renderLearnedChips();
+            document.getElementById('settingsModal').classList.remove('open');
+            setStatus('BACKUP RESTORED!', true);
+          } catch (_) {
+            setStatus('INVALID BACKUP FILE', true);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      initCamera();
+    })();
+  </script>
+</body>
+</html>
